@@ -2,6 +2,8 @@
 
 A website that lists open internships in Luxembourg and lets you mark the ones you saved or applied to.
 
+**Live site:** https://lux-internships.vercel.app
+
 ## How it works
 
 1. The page (`public/index.html`) asks `/api/jobs` for the list.
