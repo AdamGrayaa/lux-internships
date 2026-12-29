@@ -33,4 +33,6 @@ Then open http://localhost:8080. Without Docker, `python server.py` does the sam
 
 ## Add an employer
 
-Find which system publishes its jobs (SmartRecruiters, Workday, Greenhouse or Ashby) and add a line to that list at the top of `tracker.py`.
+Find which system publishes its jobs (SmartRecruiters, Workday, Greenhouse, Ashby or Recruitee) and add a line to that list at the top of `tracker.py`.
+
+Smaller companies without a job feed are in `public/companies.json`. The site shows them under "Small firms" so you can write to them directly.

@@ -5,7 +5,7 @@ const COLOURS = { Amazon: "#b85c00", Accenture: "#8a00d4", ING: "#d64a00", PwC: 
   "Lombard Odier": "#33475b", "Swiss Life": "#c3213a", Philips: "#0b5ed7", Databricks: "#d9341f", Optiver: "#d1390f",
   IMC: "#0a3d62", Mollie: "#111111", Accor: "#1b2a5c", KPMG: "#00338d", HelloFresh: "#3d7a0c", Adyen: "#077a35" };
 const SHORT = 3; // weeks
-let data = null, tab = "it", city = "", shortOnly = false, mine = {};
+let data = null, firms = [], tab = "it", city = "", shortOnly = false, mine = {};
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 
 function el(tag, { text, ...props } = {}, ...children) {
@@ -30,7 +30,7 @@ function setStatus(job, status) {
 
 // A saved internship has closed if its employer was read and no longer lists it.
 function closed(job) {
-  return !data.jobs.some(j => j.id === job.id) &&
+  return !job.about && !data.jobs.some(j => j.id === job.id) &&
     data.sources.some(s => s.name === job.company && s.place === (job.place || "luxembourg") && s.ok);
 }
 
@@ -41,23 +41,24 @@ function card(job) {
   const link = el("a", { text: job.title, target: "_blank", rel: "noopener" });
   if (job.url.startsWith("https://")) link.href = job.url;
   const posted = job.posted ? `. Posted ${ago(job.posted)}` : "";
-  const info = el("div", { className: "info" }, link, el("p", { text: `${job.company}, ${place}${posted}` }));
+  const info = el("div", { className: "info" }, link, el("p", { text: job.about ? `${job.city}. ${job.about}` : `${job.company}, ${place}${posted}` }));
 
   const tags = el("div", { className: "tags" });
   if (closed(job)) tags.append(el("span", { text: "No longer listed" }));
+  if (job.answer) tags.append(el("span", { className: /intern/.test(job.answer) ? "new" : "", text: job.answer }));
   if (job.length) tags.append(el("span", { text: job.length }));
   if (job.cloud && tab !== "it") tags.append(el("span", { className: "cloud", text: "Mentions cloud" }));
   if (job.posted && Date.now() - new Date(job.posted) < 7 * 864e5) tags.append(el("span", { className: "new", text: "New this week" }));
   if (tags.children.length) info.append(tags);
   if (status) {
-    const applied = el("button", { className: "applied", text: status === "applied" ? "Applied" : "Mark as applied" });
+    const applied = el("button", { className: "applied", text: job.about ? (status === "applied" ? "Contacted" : "Mark as contacted") : status === "applied" ? "Applied" : "Mark as applied" });
     applied.setAttribute("aria-pressed", status === "applied");
     applied.onclick = () => setStatus(job, status === "applied" ? "saved" : "applied");
     info.append(applied);
   }
 
   const save = el("button", { className: "save", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>' });
-  save.setAttribute("aria-label", `Save ${job.title} at ${job.company}`);
+  save.setAttribute("aria-label", job.about ? `Save ${job.title}` : `Save ${job.title} at ${job.company}`);
   save.setAttribute("aria-pressed", Boolean(status));
   save.onclick = () => setStatus(job, status ? "" : "saved");
   return el("li", {}, logo, info, save);
@@ -70,10 +71,13 @@ function render() {
   const lists = {
     it: here(data.jobs.filter(j => j.it)),
     all: here(data.jobs),
+    firms: here(firms),
     mine: here(Object.values(mine).map(m => data.jobs.find(j => j.id === m.job.id) || m.job)),
   };
   const unknown = lists[tab].filter(j => !j.weeks).length;
-  if (shortOnly) for (const name in lists) lists[name] = lists[name].filter(j => j.weeks && j.weeks <= SHORT);
+  if (shortOnly) for (const name of ["it", "all", "mine"]) lists[name] = lists[name].filter(j => j.weeks && j.weeks <= SHORT);
+  $("short").hidden = tab === "firms";
+  $("intro").hidden = tab !== "firms";
   $("short").setAttribute("aria-pressed", shortOnly);
   for (const button of $("tabs").children) {
     button.setAttribute("aria-pressed", button.dataset.tab === tab);
@@ -89,7 +93,7 @@ function render() {
     [...(heading ? [el("h2", { text: heading })] : []), el("ul", {}, ...found.map(card))]));
 
   $("message").textContent = jobs.length ? "" :
-    shortOnly && !words && tab !== "mine" ? `No advert here says 3 weeks or less right now. ${unknown} give no length, so those employers are worth asking.` :
+    shortOnly && !words && (tab === "it" || tab === "all") ? `No advert here says 3 weeks or less right now. ${unknown} give no length, so those employers are worth asking. The Small firms tab has more to contact.` :
     words ? "Nothing here matches that search. Try a shorter word, or look under All." :
     tab === "mine" ? "Nothing saved yet. Tap the bookmark on an internship to keep it here." :
     "Nothing open here right now. Try the other city, or look under All.";
@@ -99,6 +103,12 @@ $("tabs").onclick = event => { const b = event.target.closest("button"); if (b) 
 $("cities").onclick = event => { const b = event.target.closest("button"); if (b) { city = b.dataset.city; render(); } };
 $("short").onclick = () => { shortOnly = !shortOnly; render(); };
 $("search").oninput = render;
+
+// Companies to write to. The list is kept by hand in companies.json.
+fetch("/companies.json").then(r => r.json()).then(list => {
+  firms = list.map(f => ({ ...f, id: `firm-${f.name}`, title: f.name, company: f.name }));
+  render();
+}).catch(() => {});
 
 fetch("/api/jobs").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(result => {
   data = result;

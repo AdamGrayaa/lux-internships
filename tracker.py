@@ -47,8 +47,17 @@ GREENHOUSE = [  # id in the feed, name (all Amsterdam)
     ("adyen", "Adyen"), ("databricks", "Databricks"), ("datadog", "Datadog"),
     ("optiverus", "Optiver"), ("imc", "IMC"), ("flowtraders", "Flow Traders"),
     ("jetbrains", "JetBrains"), ("catawiki", "Catawiki"), ("hellofresh", "HelloFresh"),
+    ("schubergphilis", "Schuberg Philis"), ("workwize", "Workwize"),
 ]
 ASHBY = [("mollie", "Mollie")]  # Amsterdam
+RECRUITEE = [  # careers site, name, place
+    ("careers.nsigroup.eu", "NSI", LUX),
+    ("truefullstaq.recruitee.com", "TrueFullstaq", AMS),
+    ("solvinity.recruitee.com", "Solvinity", AMS),
+    ("xebiacareers.recruitee.com", "Xebia", AMS),
+    ("rewire.recruitee.com", "Rewire", AMS),
+    ("simvia.recruitee.com", "Simvia", AMS),
+]
 
 INTERN = re.compile(r"\b(interns?|internships?|stage|stagiaire|stagiair|afstudeer\w*|meewerkstage|"
                     r"trainee|traineeship|werkstudent|working student|praktikum|praktikant|praktikantin|"
@@ -229,6 +238,16 @@ def fetch_ashby(board, name, get=get_json):
             if PLACES[AMS]["area"].search(job.get("location") or "") and is_internship(job["title"])]
 
 
+def fetch_recruitee(site, name, place, get=get_json):
+    return [make_job(f"rec-{job['id']}", job["title"], name, place, job.get("city") or place.title(),
+                     (job.get("published_at") or "")[:10] or None, job["careers_url"],
+                     f"{job.get('description') or ''} {job.get('requirements') or ''}")
+            for job in get(f"https://{site}/api/offers/")["offers"]
+            if (job.get("country_code") or "").lower() == PLACES[place]["country"]
+            and (place == LUX or PLACES[place]["area"].search(job.get("location") or job.get("city") or ""))
+            and is_internship(job["title"])]
+
+
 def finish(job, get):
     """Read the advert for its length and any mention of cloud, then drop the long text."""
     text, detail = job.pop("text"), job.pop("detail")
@@ -256,6 +275,7 @@ def collect(get=get_json):
     sources += [(row[0], row[4], lambda r=row: fetch_workday(*r, get)) for row in WORKDAY]
     sources += [(name, AMS, lambda b=board, n=name: fetch_greenhouse(b, n, get)) for board, name in GREENHOUSE]
     sources += [(name, AMS, lambda b=board, n=name: fetch_ashby(b, n, get)) for board, name in ASHBY]
+    sources += [(row[1], row[2], lambda r=row: fetch_recruitee(*r, get)) for row in RECRUITEE]
 
     def read(source):
         name, place, fetch = source

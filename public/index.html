@@ -26,14 +26,16 @@
 <main>
   <div class="bar"><div class="wrap">
     <div class="tabs" id="tabs" role="group" aria-label="Show">
-      <button data-tab="it" aria-pressed="true">Cloud and IT <span></span></button>
+      <button data-tab="it" aria-pressed="true">IT roles <span></span></button>
       <button data-tab="all" aria-pressed="false">All <span></span></button>
+      <button data-tab="firms" aria-pressed="false">Small firms <span></span></button>
       <button data-tab="mine" aria-pressed="false">Saved <span></span></button>
     </div>
     <button class="short" id="short" aria-pressed="false">3 weeks or less</button>
     <input id="search" type="search" placeholder="Search" aria-label="Search role or company" autocomplete="off">
   </div></div>
   <div class="wrap">
+    <p id="intro" hidden>Smaller cloud and IT companies that don't advertise short internships. Write to them and ask for two or three weeks in the summer.</p>
     <div id="jobs" aria-busy="true"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>
     <p id="message" role="status"></p>
   </div>

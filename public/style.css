@@ -18,8 +18,8 @@ h1{font-size:clamp(2.15rem,9vw,4rem);line-height:1.02;letter-spacing:-.035em;fon
 main{position:relative;background:var(--page);border-radius:24px 24px 0 0;margin-top:-2rem;padding-top:1.25rem}
 .bar{position:sticky;top:0;z-index:2;background:var(--page);padding:.5rem 0 .75rem}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
-.tabs{display:flex;gap:.25rem;margin:0 auto 0 -.75rem}
-.tabs button{min-height:44px;padding:0 .75rem;border-radius:10px;color:var(--muted);font-weight:500;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;margin:0 auto 0 -.65rem}
+.tabs button{min-height:44px;padding:0 .65rem;border-radius:10px;color:var(--muted);font-weight:500;white-space:nowrap}
 .tabs [aria-pressed=true]{color:var(--ink);background:#fff;font-weight:700}
 .tabs span{color:var(--muted);font-weight:400}
 .short{min-height:46px;padding:0 1rem;border:1px solid #c5cadd;border-radius:12px;background:#fff;font-weight:500;white-space:nowrap}
@@ -48,6 +48,7 @@ li:hover .info a{color:var(--blue)}
 .save[aria-pressed=true] svg{fill:var(--blue);stroke:var(--blue)}
 .applied{margin-top:.7rem;min-height:40px;padding:0 .9rem;border-radius:10px;border:1.5px solid var(--blue);color:var(--blue);font-weight:700;font-size:.9375rem}
 .applied[aria-pressed=true]{background:var(--blue);color:#fff}
+#intro{max-width:36rem;margin:1.25rem 0 1rem;font-size:1.0625rem}
 #message{max-width:30rem;margin:1.5rem 0 0;font-size:1.0625rem;color:var(--muted)}
 #message:empty{display:none}
 .ghost{height:92px;border-radius:18px;background:#fff;opacity:.6;margin:.75rem 0}

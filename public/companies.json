@@ -1,0 +1,17 @@
+[
+  {"name": "LNDS", "place": "luxembourg", "city": "Esch-sur-Alzette", "about": "National data service. You suggest the subject of your internship. EU citizens or a student visa.", "answer": "Takes interns all year", "url": "https://www.lnds.lu/careers/"},
+  {"name": "InTech", "place": "luxembourg", "city": "Kayl", "about": "Software, cloud and DevOps consulting. Asks interns for fluent French.", "answer": "Takes interns", "url": "https://www.intech.lu/stages/"},
+  {"name": "Datacenter Luxembourg", "place": "luxembourg", "city": "Bettembourg", "about": "Private cloud, hosting and security. Keeps CVs sent without an advert.", "answer": "Open to CVs", "url": "https://www.datacenter.eu/careers/"},
+  {"name": "Rcarré", "place": "luxembourg", "city": "Capellen", "about": "Private and public cloud, networks and IT support for companies.", "answer": "Open to CVs", "url": "https://www.rcarre.com/jobs/"},
+  {"name": "Empirys", "place": "luxembourg", "city": "Ehlange-sur-Mess", "about": "Azure and AWS setups, IT support and security for smaller companies.", "answer": "Open to CVs", "url": "https://career.empirys.com/jobs/candidature-spontanee-53"},
+  {"name": "NSI Luxembourg", "place": "luxembourg", "city": "Esch-sur-Alzette", "about": "IT services. Its open application asks for a CV and a motivation letter.", "answer": "Open to CVs", "url": "https://careers.nsigroup.eu/l/en/o/candidature-spontanee-luxembourg"},
+  {"name": "NEOFACTO", "place": "luxembourg", "city": "Esch-sur-Alzette", "about": "Software development.", "answer": "Open to CVs", "url": "https://neofacto.com/spontaneous-application"},
+  {"name": "itrust consulting", "place": "luxembourg", "city": "Niederanven", "about": "Cybersecurity consulting and research. Has had interns before.", "answer": "Email them", "url": "https://www.itrust.lu/contact/"},
+  {"name": "DataThings", "place": "luxembourg", "city": "Luxembourg City", "about": "Machine learning and live data startup.", "answer": "Email them", "url": "https://datathings.com"},
+  {"name": "root", "place": "luxembourg", "city": "Roost", "about": "Web hosting, servers and network.", "answer": "Email them", "url": "https://www.root.lu/contact"},
+  {"name": "Greenhost", "place": "amsterdam", "city": "Amsterdam", "about": "Green cloud and web hosting. No fixed internships, but you can suggest your own plan.", "answer": "Open to intern ideas", "url": "https://greenhost.net/vacancies/"},
+  {"name": "TrueFullstaq", "place": "amsterdam", "city": "Amsterdam", "about": "Kubernetes and cloud consulting. Internships start in February and September.", "answer": "Takes interns", "url": "https://careers.truefullstaq.com/"},
+  {"name": "NLnet Labs", "place": "amsterdam", "city": "Amsterdam", "about": "Open source software for the internet. Internships last 3 to 6 months, for students living in the EU.", "answer": "Takes interns", "url": "https://www.nlnetlabs.nl/careers/internships/"},
+  {"name": "Kroescontrol", "place": "amsterdam", "city": "Amsterdam", "about": "Small team that automates companies' IT. Replies within a week.", "answer": "Open to CVs", "url": "https://www.kroescontrol.nl/werken-bij/"},
+  {"name": "Cloutive", "place": "amsterdam", "city": "Amsterdam", "about": "AWS and DevOps consulting.", "answer": "Email them", "url": "https://www.cloutive.com/contacts"}
+]

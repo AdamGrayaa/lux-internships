@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from tracker import (AMS, LUX, collect, fetch_amazon, fetch_ashby, fetch_greenhouse, fetch_smartrecruiters,
+from tracker import (AMS, LUX, collect, fetch_amazon, fetch_ashby, fetch_greenhouse, fetch_recruitee, fetch_smartrecruiters,
                      fetch_workday, find_length, finish, is_internship, is_it, make_job, tidy, workday_date)
 
 
@@ -85,6 +85,13 @@ class TrackerTests(unittest.TestCase):
         board = {"jobs": [{"id": "1", "title": "Data Intern", "location": "Amsterdam", "jobUrl": "https://x"}]}
         self.assertEqual(len(fetch_ashby("x", "X", lambda url: board)), 1)
 
+    def test_recruitee_skips_the_belgian_province_of_luxembourg(self):
+        def offer(key, country):
+            return {"id": key, "title": "Cloud internship", "city": "Arlon", "country_code": country,
+                    "location": "Luxembourg", "careers_url": "https://x", "published_at": "2026-12-01 10:00:00 UTC"}
+        jobs = fetch_recruitee("x", "X", LUX, lambda url: {"offers": [offer(1, "LU"), offer(2, "BE")]})
+        self.assertEqual([(j["id"], j["posted"]) for j in jobs], [("rec-1", "2026-12-01")])
+
     def test_cloud_is_found_in_the_advert(self):
         def check(advert):
             return finish(make_job("1", "IT Intern", "X", LUX, "", None, "", detail="d"), lambda url: advert)["cloud"]
@@ -114,7 +121,7 @@ class TrackerTests(unittest.TestCase):
                 raise TimeoutError
             if "smartrecruiters" in url and "?" in url:
                 return {"totalFound": 1, "content": [posting(id=url)]}
-            return {"jobPostings": [], "jobs": []}
+            return {"jobPostings": [], "jobs": [], "offers": []}
         result = collect(get)
         self.assertFalse(result["sources"][0]["ok"])
         self.assertTrue(result["jobs"])
