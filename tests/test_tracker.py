@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 from tracker import (AMS, LUX, collect, fetch_amazon, fetch_ashby, fetch_greenhouse, fetch_smartrecruiters,
-                     fetch_workday, finish, is_internship, is_it, make_job, tidy, workday_date)
+                     fetch_workday, find_length, finish, is_internship, is_it, make_job, tidy, workday_date)
 
 
 def amazon(**changes):
@@ -92,6 +92,21 @@ class TrackerTests(unittest.TestCase):
         self.assertTrue(check({"content": "&lt;p&gt;Azure&lt;/p&gt;"}))
         self.assertFalse(check({"jobAd": {"sections": {"companyDescription": {"text": "cloud leader"},
                                                        "jobDescription": {"text": "Excel"}}}}))
+
+    def test_length(self):
+        for text, expected in {
+            "a minimum 6-month internship": ("6 months", 26.0),
+            "Periode: 4 – 6 maanden Uren per week: 40": ("4 to 6 months", 17.3),
+            "ein sechsmonatiges Praktikum": ("6 months", 26.0),
+            "stage de deux semaines": ("2 weeks", 2),
+            "full-time (40 hours/week) for 12 consecutive weeks": ("12 weeks", 12),
+            "a program that runs over the course of five days": ("5 days", 0.7),
+            "Join our five-day program": ("5 days", 0.7),
+        }.items():
+            self.assertEqual(find_length(text), expected, text)
+        for text in ("internship in the past 8 months", "the recruitment process takes 3 to 4 weeks",
+                     "an internship with 3 days in the office", "interns with no more than 24 months of experience"):
+            self.assertIsNone(find_length(text), text)
 
     def test_one_broken_source_does_not_hide_the_others(self):
         def get(url, body=None):

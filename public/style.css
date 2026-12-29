@@ -17,12 +17,14 @@ h1{font-size:clamp(2.15rem,9vw,4rem);line-height:1.02;letter-spacing:-.035em;fon
 
 main{position:relative;background:var(--page);border-radius:24px 24px 0 0;margin-top:-2rem;padding-top:1.25rem}
 .bar{position:sticky;top:0;z-index:2;background:var(--page);padding:.5rem 0 .75rem}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between}
-.tabs{display:flex;gap:.25rem;margin:0 -.75rem}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.tabs{display:flex;gap:.25rem;margin:0 auto 0 -.75rem}
 .tabs button{min-height:44px;padding:0 .75rem;border-radius:10px;color:var(--muted);font-weight:500;white-space:nowrap}
 .tabs [aria-pressed=true]{color:var(--ink);background:#fff;font-weight:700}
 .tabs span{color:var(--muted);font-weight:400}
-input{flex:1 1 15rem;max-width:22rem;min-height:46px;min-width:0;padding:0 1rem;border:1px solid #c5cadd;border-radius:12px;background:#fff;-webkit-appearance:none;appearance:none}
+.short{min-height:46px;padding:0 1rem;border:1px solid #c5cadd;border-radius:12px;background:#fff;font-weight:500;white-space:nowrap}
+.short[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+input{flex:1 1 9.5rem;max-width:22rem;min-height:46px;min-width:0;padding:0 1rem;border:1px solid #c5cadd;border-radius:12px;background:#fff;-webkit-appearance:none;appearance:none}
 input::placeholder{color:var(--muted)}
 
 #jobs h2{font-size:1.375rem;letter-spacing:-.02em;margin:1.5rem 0 .75rem}

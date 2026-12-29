@@ -4,7 +4,8 @@ const CITY = { luxembourg: "Luxembourg", amsterdam: "Amsterdam" };
 const COLOURS = { Amazon: "#b85c00", Accenture: "#8a00d4", ING: "#d64a00", PwC: "#b3400a", Wavestone: "#4b2a8f",
   "Lombard Odier": "#33475b", "Swiss Life": "#c3213a", Philips: "#0b5ed7", Databricks: "#d9341f", Optiver: "#d1390f",
   IMC: "#0a3d62", Mollie: "#111111", Accor: "#1b2a5c", KPMG: "#00338d", HelloFresh: "#3d7a0c", Adyen: "#077a35" };
-let data = null, tab = "it", city = "", mine = {};
+const SHORT = 3; // weeks
+let data = null, tab = "it", city = "", shortOnly = false, mine = {};
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 
 function el(tag, { text, ...props } = {}, ...children) {
@@ -44,6 +45,7 @@ function card(job) {
 
   const tags = el("div", { className: "tags" });
   if (closed(job)) tags.append(el("span", { text: "No longer listed" }));
+  if (job.length) tags.append(el("span", { text: job.length }));
   if (job.cloud && tab !== "it") tags.append(el("span", { className: "cloud", text: "Mentions cloud" }));
   if (job.posted && Date.now() - new Date(job.posted) < 7 * 864e5) tags.append(el("span", { className: "new", text: "New this week" }));
   if (tags.children.length) info.append(tags);
@@ -68,8 +70,11 @@ function render() {
   const lists = {
     it: here(data.jobs.filter(j => j.it)),
     all: here(data.jobs),
-    mine: here(Object.values(mine).map(m => m.job)),
+    mine: here(Object.values(mine).map(m => data.jobs.find(j => j.id === m.job.id) || m.job)),
   };
+  const unknown = lists[tab].filter(j => !j.weeks).length;
+  if (shortOnly) for (const name in lists) lists[name] = lists[name].filter(j => j.weeks && j.weeks <= SHORT);
+  $("short").setAttribute("aria-pressed", shortOnly);
   for (const button of $("tabs").children) {
     button.setAttribute("aria-pressed", button.dataset.tab === tab);
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
@@ -84,6 +89,7 @@ function render() {
     [...(heading ? [el("h2", { text: heading })] : []), el("ul", {}, ...found.map(card))]));
 
   $("message").textContent = jobs.length ? "" :
+    shortOnly && !words && tab !== "mine" ? `No advert here says 3 weeks or less right now. ${unknown} give no length, so those employers are worth asking.` :
     words ? "Nothing here matches that search. Try a shorter word, or look under All." :
     tab === "mine" ? "Nothing saved yet. Tap the bookmark on an internship to keep it here." :
     "Nothing open here right now. Try the other city, or look under All.";
@@ -91,6 +97,7 @@ function render() {
 
 $("tabs").onclick = event => { const b = event.target.closest("button"); if (b) { tab = b.dataset.tab; render(); } };
 $("cities").onclick = event => { const b = event.target.closest("button"); if (b) { city = b.dataset.city; render(); } };
+$("short").onclick = () => { shortOnly = !shortOnly; render(); };
 $("search").oninput = render;
 
 fetch("/api/jobs").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(result => {

@@ -51,14 +51,52 @@ GREENHOUSE = [  # id in the feed, name (all Amsterdam)
 ASHBY = [("mollie", "Mollie")]  # Amsterdam
 
 INTERN = re.compile(r"\b(interns?|internships?|stage|stagiaire|stagiair|afstudeer\w*|meewerkstage|"
-                    r"trainee|traineeship|werkstudent|working student|praktikum|praktikant|praktikantin)\b", re.I)
+                    r"trainee|traineeship|werkstudent|working student|praktikum|praktikant|praktikantin|"
+                    # short programmes and work experience, which are often not called internships
+                    r"kickstarter|futurefocus|launchpad|(?:insight|spring|discovery) (?:days?|weeks?|program\w*)|"
+                    r"job shadowing|work experience|snuffelstage|meeloop\w*)\b", re.I)
 CLOUD = re.compile(r"\b(cloud|aws|azure|gcp|kubernetes|terraform|devops|devsecops|sre|site reliability)\b", re.I)
 IT = re.compile(r"\b(software|developer|d[ée]veloppeur|data|technology|informatique|machine learning|"
-                r"deep learning|artificial intelligence|business intelligence|web|full.?stack|automation|"
+                r"deep learning|artificial intelligence|business intelligence|web|tech|full.?stack|automation|"
                 r"digital engineering|platform engineer\w*|fpga|cyber\w*|security|network|"
                 r"systems?|syst[èe]mes?)\b|\b(?-i:IT|AI|IA|ICT|QA|ML)\b", re.I)
 # In Luxembourg, "infrastructure" is often a kind of investment fund, not computers.
 FINANCE = re.compile(r"\b(funds?|investments?|equity|real estate|assets?)\b", re.I)
+
+# How long an internship lasts, in the four languages the adverts use.
+NUMBERS = {word: number for number, words in {
+    1: "one un une een ein", 2: "two deux twee zwei", 3: "three trois drie drei", 4: "four quatre vier",
+    5: "five cinq vijf fünf", 6: "six zes sechs", 7: "seven", 8: "eight huit acht", 9: "nine neuf negen neun",
+    10: "ten dix tien zehn", 12: "twelve douze twaalf zwölf"}.items() for word in words.split()}
+NUMBER = r"(\d{1,2}|" + "|".join(NUMBERS) + ")"
+LENGTH = re.compile(
+    rf"(?<![\w.,]){NUMBER}(?:\s*(?:[-–/]|to|or|and|à|ou|tot|of|bis|oder)\s*{NUMBER})?\s*\+?[\s-]*"
+    r"(?:(?:consecutive|full|calendar)[\s-]+)?"
+    r"(?:(days?|jours?|dagen|tage)|(weeks?|semaines?|weken|wochen?)|(months?|mois|maand(?:en)?|monate?n?|monatige[snr]?))\b", re.I)
+# Words nearby that show a length is about the internship, and words that show it is not.
+ABOUT_STAY = re.compile(r"intern|stage|stagiair|praktikum|trainee|period|duration|dur[ée]e|duur|looptijd|dauer|availab|"
+                        r"beschikbaar|disponible|commit|minimum|minimaal|at least|full.?time|contract|program", re.I)
+NOT_STAY = re.compile(r"\bago\b|\bpast\b|within|re-?apply|cool.?off|process|notice|respon|holiday|leave|vacation|"
+                      r"experience|every|probation", re.I)
+
+
+def find_length(text):
+    """Return ("6 months", 26.0), the length as text and its shortest version in weeks, or None."""
+    for match in LENGTH.finditer(text):
+        low, high, day, week, month = match.groups()
+        before, after = text[max(0, match.start() - 60):match.start()], text[match.end():match.end() + 35]
+        if day and not before.endswith("over the course of ") and not re.match(r"[\s,-]*(?:\w+[\s-]+){0,3}(?:program|event|course|internship|stage)", after, re.I):
+            continue  # "3 days in the office" is not a length
+        if NOT_STAY.search(before[-30:] + " | " + after[:28]) or not ABOUT_STAY.search(before + " | " + after):
+            continue
+        low, high = (NUMBERS.get(n.lower()) or int(n) if n else None for n in (low, high))
+        if not low or (high and high <= low):
+            continue
+        unit = "day" if day else "week" if week else "month"
+        count = f"{low} to {high}" if high else str(low)
+        return (f"{count} {unit}{'' if count == '1' else 's'}",
+                round(low * {"day": 1 / 7, "week": 1, "month": 52 / 12}[unit], 1))
+    return None
 
 
 def is_internship(title):
@@ -192,9 +230,9 @@ def fetch_ashby(board, name, get=get_json):
 
 
 def finish(job, get):
-    """Check whether an IT advert mentions cloud, then drop the long text."""
+    """Read the advert for its length and any mention of cloud, then drop the long text."""
     text, detail = job.pop("text"), job.pop("detail")
-    if job["it"] and detail:
+    if detail:
         try:
             advert = get(detail)  # leave out the "about our company" part where it is separate
             sections = ((advert.get("jobAd") or {}).get("sections") or {})
@@ -203,7 +241,10 @@ def finish(job, get):
                                      or advert.get("content") or "", ensure_ascii=False)
         except Exception as error:
             print(f"advert not read: {job['id']}: {error!r}")
-    job["cloud"] = job["it"] and bool(CLOUD.search(re.sub(r"<[^>]+>|\\n", " ", html.unescape(text))))
+    text = html.unescape(html.unescape(text))  # some feeds escape the advert twice
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|\\n", " ", text))
+    job["cloud"] = job["it"] and bool(CLOUD.search(text))
+    job["length"], job["weeks"] = find_length(f"internship {job['title']}") or find_length(text) or (None, None)
     return job
 
 
