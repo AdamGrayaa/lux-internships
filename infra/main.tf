@@ -47,12 +47,22 @@ resource "azurerm_container_app_environment" "app" {
   name                = "lux-internships"
   resource_group_name = data.azurerm_resource_group.app.name
   location            = data.azurerm_resource_group.app.location
+
+  workload_profile {
+    name                  = "Consumption" # pay only while the app runs
+    workload_profile_type = "Consumption"
+  }
+
+  lifecycle {
+    prevent_destroy = true # replacing this would change the site's address
+  }
 }
 
 resource "azurerm_container_app" "tracker" {
   name                         = "tracker"
   resource_group_name          = data.azurerm_resource_group.app.name
   container_app_environment_id = azurerm_container_app_environment.app.id
+  workload_profile_name        = "Consumption"
   revision_mode                = "Single" # a new version replaces the old one once it is healthy
 
   template {

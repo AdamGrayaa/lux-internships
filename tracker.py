@@ -5,9 +5,12 @@ can run on Azure later.
 """
 import html
 import json
+import random
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
@@ -138,8 +141,17 @@ def get_json(url, body=None):
                       headers={"User-Agent": "internship-tracker/2.0",
                                "Accept": "application/json",
                                "Content-Type": "application/json"})
-    with urlopen(request, timeout=12) as response:
-        return json.load(response)
+    for wait in (1, 2, 4, None):
+        try:
+            with urlopen(request, timeout=12) as response:
+                return json.load(response)
+        except HTTPError as error:
+            if error.code != 429 or wait is None:
+                raise
+            error.close()
+        # Workday refuses when too many requests arrive at once. Wait a little, each
+        # request for a different time, so they don't all come back together.
+        time.sleep(wait * random.uniform(1, 2))
 
 
 def fetch_amazon(place, get=get_json):
