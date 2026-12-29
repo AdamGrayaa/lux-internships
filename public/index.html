@@ -24,6 +24,7 @@ button,input,select{font:inherit;color:inherit}
 input{flex:1 1 14rem;min-width:0;padding:.6rem .8rem;border:1px solid var(--slate);border-radius:4px;background:#fff}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 ul{list-style:none;margin:0;padding:0}
+#jobs h2{font-size:1.6rem;letter-spacing:-.02em;margin:1.75rem 0 .75rem}
 #jobs li{display:grid;grid-template-columns:1fr auto;gap:.25rem 1.5rem;align-items:center;padding:1.1rem 0;border-top:1px solid var(--line)}
 #jobs a{font-size:1.25rem;font-weight:700;line-height:1.25;color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
 #jobs a:hover{color:var(--red)}
@@ -52,13 +53,13 @@ footer a{color:inherit}
 <main class="wrap">
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button data-tab="tech" aria-pressed="true">Tech and cloud</button>
+      <button data-tab="cloud" aria-pressed="true">Cloud and IT</button>
       <button data-tab="all" aria-pressed="false">All internships</button>
       <button data-tab="mine" aria-pressed="false">My list</button>
     </div>
     <input id="search" type="search" placeholder="Search title or company" aria-label="Search title or company">
   </div>
-  <ul id="jobs"></ul>
+  <div id="jobs"></div>
   <div id="message" role="status">Checking employers' job feeds…</div>
 </main>
 <footer><div class="wrap">
@@ -71,7 +72,8 @@ footer a{color:inherit}
 <script>
 const $ = id => document.getElementById(id);
 const KEY = "lux-internships";
-let data = null, tab = "tech", mine = {};
+const GROUPS = [["cloud", "Cloud and DevOps"], ["infrastructure", "Infrastructure and security"], ["it", "Data, software and other IT"]];
+let data = null, tab = "cloud", mine = {};
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 
 function el(tag, text) { const node = document.createElement(tag); if (text) node.textContent = text; return node; }
@@ -110,13 +112,20 @@ function row(job) {
 function render() {
   if (!data) return;
   const words = $("search").value.trim().toLowerCase();
-  let jobs = tab === "mine" ? Object.values(mine).map(m => m.job) : data.jobs.filter(j => tab === "all" || j.tech);
+  let jobs = tab === "mine" ? Object.values(mine).map(m => m.job) : data.jobs;
   jobs = jobs.filter(j => `${j.title} ${j.company} ${j.city}`.toLowerCase().includes(words));
-  $("jobs").replaceChildren(...jobs.map(row));
-  $("message").textContent = jobs.length ? "" :
-    words ? "Nothing matches that search. Try a shorter word." :
+  const list = found => { const ul = el("ul"); ul.append(...found.map(row)); return ul; };
+  let empty = !jobs.length;
+  if (tab === "cloud") {
+    const parts = GROUPS.map(([group, heading]) => [heading, jobs.filter(j => j.group === group)]);
+    empty = !parts.some(([, found]) => found.length);
+    $("jobs").replaceChildren(...(empty ? [] : parts).flatMap(([heading, found]) => found.length ? [el("h2", heading), list(found)] :
+      words ? [] : [el("h2", heading), el("p", "None open at these employers right now.")]));
+  } else $("jobs").replaceChildren(list(jobs));
+  $("message").textContent = !empty ? "" :
+    words ? "Nothing here matches that search. Try a shorter word or All internships." :
     tab === "mine" ? "Your list is empty. Set an internship to Saved or Applied and it appears here." :
-    tab === "tech" ? "No tech internships are open at these employers right now. Look under All internships." :
+    tab === "cloud" ? "No cloud or IT internships are open at these employers right now. Look under All internships." :
     "No internships are open at these employers right now.";
 }
 
