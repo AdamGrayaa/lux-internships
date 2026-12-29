@@ -81,8 +81,8 @@ az role assignment create --assignee-object-id "$principal" --assignee-principal
 
 say "Telling GitHub where to publish (these are addresses, not passwords)"
 gh variable set AZURE_CLIENT_ID --repo "$repo" --body "$client"
-gh variable set AZURE_TENANT_ID --repo "$repo" --body "$tenant"
-gh variable set AZURE_SUBSCRIPTION_ID --repo "$repo" --body "$subscription"
+gh secret set AZURE_TENANT_ID --repo "$repo" --body "$tenant"
+gh secret set AZURE_SUBSCRIPTION_ID --repo "$repo" --body "$subscription"
 gh variable set TF_STATE_ACCOUNT --repo "$repo" --body "$storage"
 
 say "Waiting two minutes for Azure to apply the permissions, then publishing"

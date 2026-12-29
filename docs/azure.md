@@ -48,19 +48,3 @@ In Cloud Shell, this deletes everything on Azure:
     az group delete --name lux-internships-setup
 
 Then delete the `AZURE_CLIENT_ID` variable in the repository's settings (Secrets and variables, Actions, Variables), so GitHub stops trying to publish. Running `bootstrap.sh` again brings it all back.
-
-## Questions you may get in an interview
-
-**Why a container?** The same package runs on a laptop, in the tests and on Azure, so "it works on my machine" means it works everywhere.
-
-**Why Terraform instead of the portal?** The setup is written down, reviewed like code and repeatable. Deleting it and creating it again gives the same result.
-
-**How does GitHub log in to Azure without a password?** Through OpenID Connect. For each run, GitHub issues a short-lived signed token that says which repository and branch it comes from. Azure trusts only this repository's `main` branch, so there is no key to leak.
-
-**What could a stolen token do?** Change the one resource group the app lives in and Terraform's records, and nothing else in the subscription. That is "least privilege".
-
-**What is Terraform state, and why is it on Azure?** It is Terraform's record of what it created. Each GitHub run starts on an empty machine, so the record has to live somewhere shared. The storage also locks it, so two runs can't change it at once.
-
-**What happens if a new version is broken?** The tests stop most mistakes before they reach Azure. If the container still fails its health check, Azure keeps sending visitors to the old version.
-
-**Why Container Apps and not Kubernetes?** It is one small site. Container Apps can stop completely when nobody visits, and there is no cluster to look after.
