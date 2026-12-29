@@ -34,6 +34,7 @@ jobs:
           grep --quiet "<html" <<< "$(curl --fail --silent --show-error http://localhost:8080/)"
           curl --fail --silent --show-error http://localhost:8080/api/jobs > jobs.json
           jq --raw-output '"Found \(.jobs | length) internships. \([.sources[] | select(.ok)] | length) of \(.sources | length) job feeds answered."' jobs.json | tee --append "$GITHUB_STEP_SUMMARY"
+          docker logs site 2>&1 | grep "source failed" || true
 
       - uses: hashicorp/setup-terraform@v4
         with:
