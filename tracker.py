@@ -7,10 +7,8 @@ import html
 import json
 import random
 import re
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
@@ -138,25 +136,21 @@ def make_job(key, title, company, place, city, posted, url, text="", detail=None
             "text": f"{title} {text}", "detail": detail}
 
 
-WORKDAY_TURNS = threading.Semaphore(4)  # Workday refuses more than a few requests at once
-
-
 def get_json(url, body=None):
     request = Request(url, data=json.dumps(body).encode() if body else None,
                       headers={"User-Agent": "internship-tracker/2.0",
                                "Accept": "application/json",
                                "Content-Type": "application/json"})
-    turn = WORKDAY_TURNS if ".myworkdayjobs.com/" in url else nullcontext()
-    for wait in (1, 3, 6, None):
+    for wait in (1, 2, 4, None):
         try:
-            with turn, urlopen(request, timeout=12) as response:
+            with urlopen(request, timeout=12) as response:
                 return json.load(response)
         except HTTPError as error:
             if error.code != 429 or wait is None:
                 raise
             error.close()
-        # Too many requests. Wait a little, each request for a different time,
-        # so they don't all come back together.
+        # Workday refuses when too many requests arrive at once. Wait a little, each
+        # request for a different time, so they don't all come back together.
         time.sleep(wait * random.uniform(1, 2))
 
 
