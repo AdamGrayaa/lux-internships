@@ -99,7 +99,10 @@ jobs:
         run: terraform plan -input=false -var "image=$IMAGE" -out=change.tfplan
 
       - name: Make the change
-        run: terraform apply -input=false change.tfplan
+        run: |
+          set -o pipefail
+          # Progress lines cut the account number short, so GitHub doesn't recognise it and hide it.
+          terraform apply -input=false change.tfplan | sed -uE 's|/subscriptions/[^/.]+|/subscriptions/hidden|g'
 
       - name: Open the live site
         run: |
