@@ -1,3 +1,9 @@
 tests
 README.md
 __pycache__
+server.py
+Dockerfile
+.dockerignore
+.github
+infra
+docs

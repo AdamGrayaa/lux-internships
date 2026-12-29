@@ -1,0 +1,5 @@
+# Only these files can go into the container.
+*
+!tracker.py
+!server.py
+!public

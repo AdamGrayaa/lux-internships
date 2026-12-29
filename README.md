@@ -15,6 +15,18 @@ If one employer's feed breaks, the others still show.
 
 Saved and applied marks stay in the visitor's browser. There is no database.
 
+## Two homes
+
+- **Vercel** runs the live site above.
+- **Azure** can run the same site from a container. Terraform describes the Azure setup, and GitHub tests and publishes every change to `main`. [How it works and how to switch it on](docs/azure.md)
+
+## Run it on a computer
+
+    docker build -t tracker .
+    docker run -p 8080:8080 tracker
+
+Then open http://localhost:8080. Without Docker, `python server.py` does the same.
+
 ## Run the tests
 
     python -m unittest discover -s tests -t .
