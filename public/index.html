@@ -2,148 +2,52 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luxembourg internships</title>
-<meta name="description" content="Open internships in Luxembourg, read from employers' own job feeds.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 6h32v22h-5a11 13 0 0 0-22 0H0z' fill='%230b3c5d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
-<style>
-:root{--sky:#c9e6f4;--river:#0b3c5d;--slate:#47606f;--red:#c8202f;--line:#d5e0e6;--paper:#fff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--river);font:400 1.0625rem/1.5 "Familjen Grotesk",system-ui,sans-serif}
-.wrap{max-width:56rem;margin:0 auto;padding:0 1.25rem}
-header{background:var(--sky);padding-top:3rem}
-h1{font-size:clamp(2.4rem,8vw,4.5rem);line-height:.98;letter-spacing:-.035em;margin:0 0 1rem;max-width:11ch}
-header p{margin:0;max-width:34rem}
-.bridge{display:block;width:100%;height:clamp(70px,13vw,150px);margin-top:1.5rem;color:var(--river)}
-.controls{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;padding:1.5rem 0 1rem}
-.tabs{display:flex;flex-wrap:wrap;gap:1.25rem}
-button,input,select{font:inherit;color:inherit}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:.5rem 0;cursor:pointer;color:var(--slate)}
-.tabs button[aria-pressed=true]{color:var(--river);font-weight:700;border-color:var(--red)}
-input{flex:1 1 14rem;min-width:0;padding:.6rem .8rem;border:1px solid var(--slate);border-radius:4px;background:#fff}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-ul{list-style:none;margin:0;padding:0}
-#jobs h2{font-size:1.6rem;letter-spacing:-.02em;margin:1.75rem 0 .75rem}
-#jobs li{display:grid;grid-template-columns:1fr auto;gap:.25rem 1.5rem;align-items:center;padding:1.1rem 0;border-top:1px solid var(--line)}
-#jobs a{font-size:1.25rem;font-weight:700;line-height:1.25;color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
-#jobs a:hover{color:var(--red)}
-#jobs p{margin:.2rem 0 0;color:var(--slate)}
-select{padding:.5rem;border:1px solid var(--slate);border-radius:4px;background:#fff}
-select.set{background:var(--river);color:#fff;border-color:var(--river)}
-#message{padding:2rem 0;border-top:1px solid var(--line);max-width:38rem}
-#message:empty{display:none}
-footer{margin-top:3rem;padding:2rem 0 3rem;background:#eef6fa}
-footer h2{font-size:1.25rem;margin:0 0 .5rem}
-footer p{margin:0 0 1.25rem;max-width:42rem}
-footer a{color:inherit}
-@media(max-width:34rem){header{padding-top:2rem}#jobs li{grid-template-columns:1fr}select{justify-self:start}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud internships in Luxembourg and Amsterdam</title>
+<meta name="description" content="Open cloud and IT internships in Luxembourg and Amsterdam, read from employers' own job feeds.">
+<meta name="theme-color" content="#2138d9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232138d9'/%3E%3Cpath d='M10 7h12v18l-6-5-6 5z' fill='%23ffd84d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>Internships in Luxembourg</h1>
-    <p>Open positions, read straight from employers' own job feeds. Mark the ones you save or apply to.</p>
-  </div>
-  <svg class="bridge" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path fill="currentColor" fill-rule="evenodd" d="M0 20H1200V150H0Z M340 150C350 5 850 5 860 150Z M40 150V85a35 35 0 0 1 70 0V150Z M140 150V85a35 35 0 0 1 70 0V150Z M240 150V85a35 35 0 0 1 70 0V150Z M890 150V85a35 35 0 0 1 70 0V150Z M990 150V85a35 35 0 0 1 70 0V150Z M1090 150V85a35 35 0 0 1 70 0V150Z"/>
-  </svg>
-</header>
-<main class="wrap">
-  <div class="controls">
-    <div class="tabs" id="tabs">
-      <button data-tab="cloud" aria-pressed="true">Cloud and IT</button>
-      <button data-tab="all" aria-pressed="false">All internships</button>
-      <button data-tab="mine" aria-pressed="false">My list</button>
+    <h1>Cloud internships in Luxembourg and Amsterdam</h1>
+    <p id="summary">Reading employers' job feeds…</p>
+    <div class="cities" id="cities" role="group" aria-label="City">
+      <button data-city="" aria-pressed="true">Both</button>
+      <button data-city="luxembourg" aria-pressed="false">Luxembourg</button>
+      <button data-city="amsterdam" aria-pressed="false">Amsterdam</button>
     </div>
-    <input id="search" type="search" placeholder="Search title or company" aria-label="Search title or company">
   </div>
-  <div id="jobs"></div>
-  <div id="message" role="status">Checking employers' job feeds…</div>
+</header>
+<main>
+  <div class="bar"><div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="Show">
+      <button data-tab="it" aria-pressed="true">Cloud and IT <span></span></button>
+      <button data-tab="all" aria-pressed="false">All <span></span></button>
+      <button data-tab="mine" aria-pressed="false">Saved <span></span></button>
+    </div>
+    <input id="search" type="search" placeholder="Search role or company" aria-label="Search role or company" autocomplete="off">
+  </div></div>
+  <div class="wrap">
+    <div id="jobs" aria-busy="true"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>
+    <p id="message" role="status"></p>
+  </div>
 </main>
 <footer><div class="wrap">
-  <h2>Where this comes from</h2>
-  <p id="sources"></p>
-  <h2>Worth checking by hand</h2>
-  <p>Many Luxembourg employers aren't covered here. Look at <a href="https://en.moovijob.com/job-offers/jobs-luxembourg/contract-internship">Moovijob</a> and <a href="https://en.jobs.lu/work_experience_internship_jobs.aspx">jobs.lu</a> too.</p>
-  <p>Your list is saved only in this browser.</p>
+  <section>
+    <h2>How it works</h2>
+    <p>A Python function reads each employer's public job feed, keeps the internships in these two cities, and opens every IT advert to see if it mentions cloud. The result is kept for six hours, so pages load fast.</p>
+  </section>
+  <section>
+    <h2>What it covers</h2>
+    <p id="sources"></p>
+    <p>For other Luxembourg employers, try <a href="https://en.moovijob.com/job-offers/jobs-luxembourg/contract-internship">Moovijob</a> or <a href="https://en.jobs.lu/work_experience_internship_jobs.aspx">jobs.lu</a>. Saved internships stay in this browser.</p>
+  </section>
 </div></footer>
-<script>
-const $ = id => document.getElementById(id);
-const KEY = "lux-internships";
-const GROUPS = [["cloud", "Cloud and DevOps"], ["infrastructure", "Infrastructure and security"], ["it", "Data, software and other IT"]];
-let data = null, tab = "cloud", mine = {};
-try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-
-function el(tag, text) { const node = document.createElement(tag); if (text) node.textContent = text; return node; }
-function day(iso, options = { day: "numeric", month: "long", year: "numeric" }) { return new Date(iso).toLocaleDateString("en-GB", options); }
-
-function setStatus(job, status) {
-  if (status) mine[job.id] = { status, job }; else delete mine[job.id];
-  try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch {}
-  render();
-}
-
-function closed(job) {
-  const source = data.sources.find(s => s.name === job.company);
-  return source?.ok && !data.jobs.some(j => j.id === job.id);
-}
-
-function row(job) {
-  const li = el("li"), info = el("div"), link = el("a", job.title), select = el("select");
-  if (job.url.startsWith("https://")) link.href = job.url;
-  link.target = "_blank"; link.rel = "noopener";
-  let line = `${job.company}, ${job.city}.`;
-  if (job.posted) line += ` Posted ${day(job.posted)}.`;
-  if (closed(job)) line += " No longer listed.";
-  info.append(link, el("p", line));
-  for (const [value, label] of [["", "Not saved"], ["saved", "Saved"], ["applied", "Applied"]]) {
-    const option = el("option", label); option.value = value; select.append(option);
-  }
-  select.value = mine[job.id]?.status || "";
-  select.className = select.value ? "set" : "";
-  select.setAttribute("aria-label", `Status for ${job.title}`);
-  select.onchange = () => setStatus(job, select.value);
-  li.append(info, select);
-  return li;
-}
-
-function render() {
-  if (!data) return;
-  const words = $("search").value.trim().toLowerCase();
-  let jobs = tab === "mine" ? Object.values(mine).map(m => m.job) : data.jobs;
-  jobs = jobs.filter(j => `${j.title} ${j.company} ${j.city}`.toLowerCase().includes(words));
-  const list = found => { const ul = el("ul"); ul.append(...found.map(row)); return ul; };
-  let empty = !jobs.length;
-  if (tab === "cloud") {
-    const parts = GROUPS.map(([group, heading]) => [heading, jobs.filter(j => j.group === group)]);
-    empty = !parts.some(([, found]) => found.length);
-    $("jobs").replaceChildren(...(empty ? [] : parts).flatMap(([heading, found]) => found.length ? [el("h2", heading), list(found)] :
-      words ? [] : [el("h2", heading), el("p", "None open at these employers right now.")]));
-  } else $("jobs").replaceChildren(list(jobs));
-  $("message").textContent = !empty ? "" :
-    words ? "Nothing here matches that search. Try a shorter word or All internships." :
-    tab === "mine" ? "Your list is empty. Set an internship to Saved or Applied and it appears here." :
-    tab === "cloud" ? "No cloud or IT internships are open at these employers right now. Look under All internships." :
-    "No internships are open at these employers right now.";
-}
-
-$("tabs").onclick = event => {
-  const button = event.target.closest("button"); if (!button) return;
-  tab = button.dataset.tab;
-  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b === button);
-  render();
-};
-$("search").oninput = render;
-
-fetch("/api/jobs").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(result => {
-  data = result;
-  const good = data.sources.filter(s => s.ok).map(s => s.name), bad = data.sources.filter(s => !s.ok).map(s => s.name);
-  $("sources").textContent = `Last checked ${day(data.checked_at, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. ` +
-    `Employers read: ${good.join(", ") || "none"}.` + (bad.length ? ` Couldn't be reached: ${bad.join(", ")}.` : "");
-  render();
-}).catch(() => { $("message").textContent = "The job feeds couldn't be loaded. Reload the page in a minute."; });
-</script>
+<script src="/app.js"></script>
 </body>
 </html>

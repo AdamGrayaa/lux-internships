@@ -1,12 +1,12 @@
 import unittest
 from datetime import date
-from tracker import (collect, fetch_amazon, fetch_smartrecruiters, fetch_workday,
-                     is_internship, job_group, workday_date)
+from tracker import (AMS, LUX, collect, fetch_amazon, fetch_ashby, fetch_greenhouse, fetch_smartrecruiters,
+                     fetch_workday, finish, is_internship, is_it, make_job, tidy, workday_date)
 
 
 def amazon(**changes):
-    return {"title": "Cloud Intern 2027", "country_code": "LUX", "posted_date": "September 21, 2026",
-            "id_icims": "1", "job_path": "/en/jobs/1/x", "city": "Luxembourg", **changes}
+    return {"title": "Cloud Intern 2027", "posted_date": "September 21, 2026", "id_icims": "1",
+            "job_path": "/en/jobs/1/x", "city": "Luxembourg", **changes}
 
 
 def posting(**changes):
@@ -15,62 +15,95 @@ def posting(**changes):
 
 
 class TrackerTests(unittest.TestCase):
-    def test_words(self):
-        for title in ("BI Intern", "Stagiaire Front Office", "Internship - Data"):
+    def test_internship_words(self):
+        for title in ("BI Intern", "Stagiaire Front Office", "Internship - Data", "Sales Stagiair",
+                      "Afstudeerstage Cloud", "Trader Assistant (Working Student)"):
             self.assertTrue(is_internship(title), title)
         for title in ("Internal Auditor", "International Sales Manager"):
             self.assertFalse(is_internship(title), title)
 
-    def test_groups(self):
-        for title, group in {
-            "DevOps / SRE - Internship": "cloud",
-            "Intern Azure Cloud Security": "cloud",
-            "INTERNSHIP - IT Infrastructure, Cybersecurity & Project Management": "infrastructure",
-            "Intern Infrastructure Funds": "other",
-            "Data Engineer Internship": "it",
-            "Trainee IT support": "it",
-            "Make it happen intern": "other",
-            "Audit Trainee": "other",
+    def test_it_words(self):
+        for title in ("DevOps Internship", "IT Infrastructure Intern", "Data Engineer Internship",
+                      "FPGA Internship", "Trainee IT support", "Infrastructure Support Intern",
+                      "Stagiair Data Science & Pay Equity"):
+            self.assertTrue(is_it(title), title)
+        for title in ("Intern Infrastructure Funds", "Make it happen intern", "Audit Trainee"):
+            self.assertFalse(is_it(title), title)
+
+    def test_tidy(self):
+        for before, after in {
+            "INTERNSHIP - IT Infrastructure, Cybersecurity & Project Management":
+                "IT Infrastructure, Cybersecurity & Project Management",
+            "Internship Wavestone Luxembourg - Cybersecurity": "Cybersecurity",
+            "Internship in Information Security Services ": "Internship in Information Security Services",
+            "Business Innovation Trainee (m/f/d)": "Business Innovation Trainee",
+            "Front Office Intern (M/F/NB)": "Front Office Intern",
+            "ING INTERNSHIP - Finance": "Finance",
+            "Data Engineer Internship": "Data Engineer Internship",
         }.items():
-            self.assertEqual(job_group(title), group, title)
+            self.assertEqual(tidy(before), after)
+
+    def test_amazon_keeps_only_internships_in_the_city(self):
+        jobs = fetch_amazon(LUX, lambda url: {"jobs": [
+            amazon(), amazon(id_icims="2", city="Berlin"), amazon(id_icims="3", title="Internal Auditor")]})
+        self.assertEqual([j["id"] for j in jobs], ["amazon-1"])
+        self.assertEqual(jobs[0]["posted"], "2026-09-21")
+
+    def test_amazon_web_services_counts_as_it(self):
+        job = amazon(title="Consultant Intern", company_name="AWS EMEA SARL", description="Move customers to the cloud")
+        self.assertTrue(fetch_amazon(LUX, lambda url: {"jobs": [job]})[0]["it"])
+        self.assertFalse(fetch_amazon(LUX, lambda url: {"jobs": [{**job, "title": "Risk Intern"}]})[0]["it"])
+
+    def test_smartrecruiters_reads_every_page(self):
+        def get(url):
+            return {"totalFound": 101, "content": [posting(id="a" if "offset=0" in url else "b")]}
+        self.assertEqual([j["id"] for j in fetch_smartrecruiters("X", "X", LUX, get)], ["sr-a", "sr-b"])
+
+    def test_smartrecruiters_skips_other_dutch_cities(self):
+        def get(url):
+            return {"totalFound": 2, "content": [posting(id=c, location={"country": "nl", "city": c})
+                                                 for c in ("Amsterdam", "Utrecht")]}
+        self.assertEqual([j["city"] for j in fetch_smartrecruiters("X", "X", AMS, get)], ["Amsterdam"])
 
     def test_workday(self):
         def get(url, body):
             return {"jobPostings": [
                 {"title": "Cloud Intern", "externalPath": "/job/Luxembourg/Cloud-Intern_R1", "postedOn": "Posted Today"},
-                {"title": "Cloud Intern", "externalPath": "/job/Geneva/Cloud-Intern_R2"},
+                {"title": "Cloud Intern", "externalPath": "/job/Geneva/Cloud-Intern-Luxembourg_R2"},
                 {"title": "Manager", "externalPath": "/job/Luxembourg/Manager_R3"}]}
-        jobs, listed = fetch_workday("ING", get)
+        jobs = fetch_workday("ING", "ing", "wd3", "S", LUX, get)
         self.assertEqual([j["id"] for j in jobs], ["wd-ing-R1"])
-        self.assertEqual(listed, 2)
         today = date(2026, 12, 28)
         self.assertEqual(workday_date("Posted 12 Days Ago", today), "2026-12-16")
         self.assertIsNone(workday_date("Posted 30+ Days Ago", today))
 
-    def test_amazon_keeps_only_luxembourg_internships(self):
-        jobs, _ = fetch_amazon(lambda url: {"jobs": [
-            amazon(), amazon(id_icims="2", country_code="DEU"), amazon(id_icims="3", title="Internal Auditor")]})
-        self.assertEqual([j["id"] for j in jobs], ["amazon-1"])
-        self.assertEqual(jobs[0]["posted"], "2026-09-21")
+    def test_greenhouse_and_ashby(self):
+        board = {"jobs": [
+            {"id": 1, "title": "Data Intern", "location": {"name": "Amsterdam, Netherlands"}, "absolute_url": "https://x"},
+            {"id": 2, "title": "Data Intern", "location": {"name": "London"}, "absolute_url": "https://x"}]}
+        self.assertEqual([j["id"] for j in fetch_greenhouse("x", "X", lambda url: board)], ["gh-1"])
+        board = {"jobs": [{"id": "1", "title": "Data Intern", "location": "Amsterdam", "jobUrl": "https://x"}]}
+        self.assertEqual(len(fetch_ashby("x", "X", lambda url: board)), 1)
 
-    def test_smartrecruiters_reads_every_page(self):
-        def get(url):
-            first = "offset=0" in url
-            return {"totalFound": 101, "content": [posting(id="a" if first else "b")]}
-        jobs, listed = fetch_smartrecruiters("X", "X", get)
-        self.assertEqual([j["id"] for j in jobs], ["sr-a", "sr-b"])
-        self.assertEqual(listed, 101)
+    def test_cloud_is_found_in_the_advert(self):
+        def check(advert):
+            return finish(make_job("1", "IT Intern", "X", LUX, "", None, "", detail="d"), lambda url: advert)["cloud"]
+        self.assertTrue(check({"jobPostingInfo": {"jobDescription": "<p>hybrid</p><p>Cloud</p>"}}))
+        self.assertTrue(check({"content": "&lt;p&gt;Azure&lt;/p&gt;"}))
+        self.assertFalse(check({"jobAd": {"sections": {"companyDescription": {"text": "cloud leader"},
+                                                       "jobDescription": {"text": "Excel"}}}}))
 
     def test_one_broken_source_does_not_hide_the_others(self):
         def get(url, body=None):
             if "amazon" in url:
                 raise TimeoutError
-            if body:
-                return {"jobPostings": []}
-            return {"totalFound": 1, "content": [posting(id=url)]}
+            if "smartrecruiters" in url and "?" in url:
+                return {"totalFound": 1, "content": [posting(id=url)]}
+            return {"jobPostings": [], "jobs": []}
         result = collect(get)
         self.assertFalse(result["sources"][0]["ok"])
         self.assertTrue(result["jobs"])
+        self.assertNotIn("text", result["jobs"][0])
 
 
 if __name__ == "__main__":
