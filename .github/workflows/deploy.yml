@@ -106,5 +106,5 @@ jobs:
           url=$(terraform output -raw url)
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 "$url/health"
           echo "The tracker is live at $url" >> "$GITHUB_STEP_SUMMARY"
-          curl --fail --silent --show-error "$url/api/jobs" > jobs.json
+          curl --fail --silent --show-error --write-out "Read the job feeds in %{time_total} seconds\n" --output jobs.json "$url/api/jobs"
           jq --raw-output '"Found \(.jobs | length) internships. Feeds that did not answer: \([.sources[] | select(.ok | not) | .name + " " + .place] | join(", "))"' jobs.json | tee --append "$GITHUB_STEP_SUMMARY"
