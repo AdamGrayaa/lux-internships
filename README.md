@@ -18,7 +18,7 @@ Saved and applied marks stay in the visitor's browser. There is no database.
 ## Two homes
 
 - **Vercel** runs the live site above.
-- **Azure** can run the same site from a container. Terraform describes the Azure setup, and GitHub tests and publishes every change to `main`. [How it works and how to switch it on](docs/azure.md)
+- **Azure** runs the same site from a container: https://tracker.gentleground-b6c768e0.francecentral.azurecontainerapps.io. Terraform describes the Azure setup, and GitHub tests and publishes every change to `main`. [How it works](docs/azure.md)
 
 ## Run it on a computer
 
